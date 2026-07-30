@@ -561,7 +561,7 @@ def get_tokenizer(
     """
     raise NotImplementedError
 
-
+from cs336_basics.tokenizer import train_BPETokenizer
 def run_train_bpe(
     input_path: str | os.PathLike,
     vocab_size: int,
@@ -589,4 +589,4 @@ def run_train_bpe(
                 representing that <token1> was merged with <token2>.
                 Merges are ordered by order of creation.
     """
-    raise NotImplementedError
+    return train_BPETokenizer(input_path, vocab_size, special_tokens)
