@@ -1,4 +1,5 @@
 import os
+import json
 from typing import BinaryIO
 import regex as re
 from collections import Counter
@@ -138,7 +139,17 @@ class Tokenizer:
             decode_bytes_list.append(self.vocab[token_id])
 
         return b"".join(decode_bytes_list).decode("utf-8", errors="ignore")
+    @classmethod
+    def from_files(cls, vocab_filepath, merges_filepath, special_tokens=None):
+        with open(vocab_filepath, "r", encoding="utf-8") as f:
+            vocab_json = json.load(f)
+            vocab = {int(token_id): bytes.fromhex(token_hex) for token_id, token_hex in vocab_json.items()}
 
+        with open(merges_filepath, "r", encoding="utf-8") as f:
+            merges_json = json.load(f)
+            merges = [(bytes.fromhex(left_hex), bytes.fromhex(right_hex)) for left_hex, right_hex in merges_json]
+
+        return cls(vocab=vocab, merges=merges, special_tokens=special_tokens)
     def bpe_merge(self, sequence):
         i = 0
         
@@ -160,7 +171,6 @@ class Tokenizer:
                 break
             sequence = sequence[:index] + (sequence[index] + sequence[index+1],) + sequence[index+2:]
         return sequence
-
     #text是原文本，可以包含special tokens，special_tokens是特殊token列表
     #specil tokens是特殊字符列表
     def encode(self, text):
